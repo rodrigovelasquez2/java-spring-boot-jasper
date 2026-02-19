@@ -10,34 +10,59 @@ import javax.sql.DataSource;
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
 /**
- Clase de prueba para validar la conexión a la base de datos configurada en application.properties.
- @author Rodrigo
- @code Asistencia Claude Code
+ * Componente de utilidad para probar y validar la conectividad con la base de datos MySQL configurada.
+ * <p>
+ * Esta clase se ejecuta automáticamente al iniciar la aplicación Spring Boot, siempre que
+ * la propiedad {@code app.db-test.enabled} esté establecida en {@code true}.
+ * Realiza dos pruebas: una de conexión directa vía JDBC y otra a través de JPA (EntityManager).
+ * </p>
+ *
+ * @author Rodrigo
+ * @version 1.0
  */
 @ConditionalOnProperty(name = "app.db-test.enabled", havingValue = "true")
 @Component
 public class DatabaseConnectionTest implements CommandLineRunner {
 
-    // Inyección del DataSource configurado en application.properties
+    /**
+     * Fuente de datos inyectada automáticamente según la configuración de {@code application.properties}.
+     */
     private final DataSource dataSource;
 
-    // Inyección del EntityManager de JPA/Hibernate
+    /**
+     * Contexto de persistencia inyectado por JPA para interactuar con Hibernate.
+     */
     @PersistenceContext
     private EntityManager entityManager;
 
+    /**
+     * Constructor único para la inyección de dependencias necesaria para las pruebas.
+     *
+     * @param dataSource El objeto {@link DataSource} que proporciona acceso a las conexiones JDBC.
+     */
     public DatabaseConnectionTest(DataSource dataSource) {
         this.dataSource = dataSource;
     }
 
+    /**
+     * Método ejecutado al inicio de la aplicación para lanzar las pruebas de conectividad.
+     *
+     * @param args Argumentos recibidos de la línea de comandos al iniciar Spring.
+     * @throws Exception Si ocurre algún error inesperado fuera del flujo controlado de las pruebas.
+     */
     @Override
     public void run(String... args) throws Exception {
         testDataSourceConnection();
         testJpaConnection();
     }
 
-    // ─────────────────────────────────────────────
-    // Test 1: Conexión directa via DataSource (JDBC)
-    // ─────────────────────────────────────────────
+    /**
+     * Prueba la conectividad directa a través de JDBC utilizando el {@code DataSource}.
+     * <p>
+     * Este método solicita una conexión, recupera metadatos del servidor MySQL
+     * y los imprime en consola para confirmar los detalles de la conexión establecida.
+     * </p>
+     */
     private void testDataSourceConnection() {
         System.out.println("\n╔══════════════════════════════════════╗");
         System.out.println("║     TEST 1: DataSource Connection    ║");
@@ -62,9 +87,13 @@ public class DatabaseConnectionTest implements CommandLineRunner {
         }
     }
 
-    // ─────────────────────────────────────────────
-    // Test 2: Conexión via JPA / Hibernate
-    // ─────────────────────────────────────────────
+    /**
+     * Prueba la conectividad a través de la capa JPA utilizando el {@code EntityManager}.
+     * <p>
+     * Ejecuta una consulta nativa simple ({@code SELECT DATABASE()}) para confirmar
+     * que Hibernate es capaz de comunicarse correctamente con el motor de base de datos.
+     * </p>
+     */
     private void testJpaConnection() {
         System.out.println("\n╔══════════════════════════════════════╗");
         System.out.println("║       TEST 2: JPA / Hibernate        ║");
